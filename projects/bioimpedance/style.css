@@ -598,3 +598,40 @@ code {
   .with-corr .formula-controls { grid-template-columns: minmax(0,1fr); }
   .clock-group strong { width: 100%; }
 }
+
+.baseline { padding: 12px 14px; margin-bottom: 14px; }
+.baseline summary { font-weight: 800; cursor: pointer; color: var(--accent); }
+#baseStatus { margin-left: 12px; color: var(--muted); font-size: .82rem; font-weight: 600; }
+.base-line, #baseGroups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 12px;
+  align-items: end;
+  margin-top: 12px;
+}
+.base-line label:not(.channel-toggle) { font-size: .78rem; }
+.base-line input[type=number] { width: 100px; }
+.base-line select, .base-line input[type=number], .baseline button {
+  font-size: .84rem;
+  padding: 8px 10px;
+  min-height: 36px;
+}
+.base-line .channel-toggle { min-height: 36px; }
+#baseOptions { border-top: 1px solid var(--soft); margin-top: 12px; }
+#baseGroups { gap: 6px; max-height: 134px; overflow-y: auto; }
+#baseGroups button { font-variant-numeric: tabular-nums; font-size: .8rem; min-height: 32px; }
+#baseGroups button[aria-pressed=true] { color: white; background: var(--accent); border-color: var(--accent); }
+#baseGroups .saved-range { display: inline-flex; }
+#baseGroups .saved-range button:first-child { border-radius: 8px 0 0 8px; }
+#baseGroups .saved-range button:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+#baseGroups .saved-range button:last-child:hover { color: var(--danger); background: #fff1ed; }
+#baseHint, #baseSelection { font-size: .8rem; line-height: 1.55; margin: 9px 0 0; color: var(--muted); }
+#baseSelection {
+  border-radius: 6px;
+  background: #eefbf6;
+  color: var(--accent-strong);
+  padding: 7px 10px;
+  font-variant-numeric: tabular-nums;
+  max-height: 56px;
+  overflow-y: auto;
+}

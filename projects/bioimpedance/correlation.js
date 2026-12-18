@@ -106,8 +106,16 @@ function createCorrelation(state, resizePlots, download) {
   function refresh() {
     if (!worker || busy) return;
     const n = state.channelCount;
-    const channels = mode.value === "selected" ? parseChannels($("corrChannels").value,n)
+    let channels = mode.value === "selected" ? parseChannels($("corrChannels").value,n)
       : Array.from({ length: n }, (_,i) => i+1);
+    if ($("corrVisible").checked) {
+      const plot = source.value === "mag" ? state.magnitudePlot : state.phasePlot;
+      channels = channels.filter(i => plot?.series[i]?.show &&
+        (source.value !== "mag" || !state.excludedMagnitude?.has(i)));
+      if (mode.value === "ref" && !channels.includes(Number($("corrRef").value))) {
+        return clearResults("Show the reference channel in Time-Series.");
+      }
+    }
     if (channels.length < 2) return clearResults("Choose at least two channels within 1–" + n + ".");
     const ref = mode.value === "ref" ? Number($("corrRef").value) : null;
     const now = state.paused && state.latest ? state.latest.tSec : performance.now()/1000;
@@ -188,7 +196,13 @@ function createCorrelation(state, resizePlots, download) {
     download(new Blob([lines.join("\n")+"\n"], { type: "text/csv;charset=utf-8" }),
       "correlation-"+snapshot.timestamp+".csv");
   });
-  return { reset, resize, add(sample) {
+  function visibilityChanged(kind) {
+    if (!worker || !$("corrVisible").checked || source.value !== kind) return;
+    closePair();
+    configure();
+  }
+
+  return { reset, resize, visibilityChanged, add(sample) {
     if (!worker) return;
     worker.postMessage({ seconds, sample: { t: sample.tSec,
       mag: state.outputMode === "phase" ? null : sample.mags,

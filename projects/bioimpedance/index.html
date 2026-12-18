@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="https://cdn.jsdelivr.net/npm/uplot/dist/uPlot.iife.min.js"></script>
   <script defer src="./correlation.js"></script>
+  <script defer src="./baseline.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -178,10 +179,50 @@
     </div>
     <div id="workspace">
       <div class="charts">
+        <details class="panel baseline" id="baseline" open>
+          <summary>Baseline <span id="baseStatus" role="status"></span></summary>
+          <div class="base-line">
+            <button id="baseCapture" disabled>Capture baseline</button>
+            <label>Duration (s)<input type="number" id="baseDuration" min="0.5" max="120" step="any" value="3" required></label>
+            <button id="baseReset" class="secondary" disabled>Reset</button>
+            <label>Magnitude display
+              <select id="baseDisplay" disabled>
+                <option value="raw">Absolute (Ω)</option>
+                <option value="delta">ΔZ (Ω)</option>
+                <option value="percent">ΔZ / Z₀ (%)</option>
+              </select>
+            </label>
+            <label hidden>Min Z₀ (Ω)<input id="baseFloor" type="number" min="0.000001" step="any" value="0.1" required></label>
+          </div>
+          <div id="baseOptions" hidden>
+            <div class="base-line">
+              <label>Group by
+                <select id="baseMode">
+                  <option value="similar">Similar baselines</option>
+                  <option value="interval">Fixed intervals</option>
+                  <option value="range">Custom range</option>
+                  <option value="ref">Reference channel</option>
+                </select>
+              </label>
+              <label>Max spread (Ω)<input id="baseSpread" type="number" min="0" step="any" value="8" required></label>
+              <label hidden>Interval (Ω)<input id="baseStep" type="number" min="0.000001" step="any" value="10" required></label>
+              <label hidden>From (Ω)<input id="baseLow" type="number" step="any" value="35" required></label>
+              <label hidden>To (Ω)<input id="baseHigh" type="number" step="any" value="45" required></label>
+              <label hidden>Reference<select id="baseRef"></select></label>
+              <label hidden>± Tolerance (Ω)<input id="baseTolerance" type="number" min="0" step="any" value="5" required></label>
+              <button id="baseApply" hidden>Apply</button>
+              <button id="baseSave" class="secondary" hidden>+ Add group</button>
+              <label class="channel-toggle"><input type="checkbox" id="baseMulti">Combine groups</label>
+            </div>
+            <div id="baseGroups"></div>
+            <p id="baseHint"></p>
+            <div id="baseSelection"></div>
+          </div>
+        </details>
         <section class="plots-grid">
           <article class="panel plot-card">
             <div class="plot-header">
-              <h2>Magnitude</h2>
+              <h2 id="magHeading">Magnitude</h2>
               <label class="channel-toggle">
                 <input id="magnitudeAllChannels" type="checkbox" checked>
                 All channels
@@ -282,6 +323,7 @@
           <label class="wide">Rank by
             <select id="corrSign"><option value="positive">Positive · highest r</option><option value="negative">Negative · lowest r</option><option value="absolute">Both · highest |r|</option></select>
           </label>
+          <label class="channel-toggle wide"><input id="corrVisible" type="checkbox">Analyze visible channels only</label>
           <label>Top pairs<input id="corrLimit" type="number" min="1" max="14028" value="10"></label>
           <label>Min |r|<input id="corrMin" type="number" min="0" max="1" step="0.01" value="0.90"></label>
         </div>

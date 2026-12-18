@@ -107,6 +107,7 @@
   };
 
   const correlation = createCorrelation(state, resizePlots, downloadCsvBlob);
+  const baseline = createBaseline(state, requestPlotUpdate, correlation.visibilityChanged);
   init();
 
   function init() {
@@ -204,6 +205,7 @@
       await state.port.open({ baudRate: state.baudRate });
 
       state.connected = true;
+      baseline.reset();
       correlation.reset();
       state.keepReading = true;
       state.paused = false;
@@ -306,6 +308,7 @@
     };
 
     state.samples.push(sample);
+    baseline.add(sample);
     correlation.add(sample);
     state.latest = sample;
     state.frameCount += 1;
@@ -544,6 +547,7 @@
   }
 
   function clearRuntimeData() {
+    baseline.reset();
     correlation.reset();
     state.samples = [];
     state.receiveTimes = [];
@@ -611,6 +615,7 @@
 
   function initPlots() {
     destroyPlots();
+    baseline.controls();
 
     if (!window.uPlot) {
       dom.magnitudePlot.innerHTML = "<div class=\"plot-empty\">uPlot CDN was not loaded. Check your network connection.</div>";
@@ -688,7 +693,9 @@
       });
     }
 
-    return new uPlot(makePlotOptions(size, unit, series), buildChannelData(kind), container);
+    const options = makePlotOptions(size, unit, series);
+    options.hooks = { setSeries: [() => baseline.onVisibility(kind)] };
+    return new uPlot(options, buildChannelData(kind), container);
   }
 
   function createProfilePlot(container, kind) {
@@ -808,7 +815,7 @@
   function updatePlots() {
     if (!hasChannelCount()) return;
 
-    const nowSec = performance.now() / 1000;
+    const nowSec = state.paused && state.latest ? state.latest.tSec : performance.now() / 1000;
     pruneOldData(nowSec);
 
     if (state.magnitudePlot) {
@@ -843,7 +850,7 @@
     const data = [x];
 
     for (let channel = 0; channel < state.channelCount; channel += 1) {
-      data.push(visible.map((sample) => (kind === "mag" ? sample.mags[channel] : sample.phases[channel])));
+      data.push(visible.map((sample) => (kind === "mag" ? baseline.convert(sample.mags[channel], channel) : sample.phases[channel])));
     }
 
     return data;
@@ -1099,6 +1106,7 @@
   }
 
   function updateControls() {
+    baseline.controls();
     const serialSupported = "serial" in navigator;
     const channelReady = hasChannelCount();
     dom.connectBtn.disabled = !serialSupported || state.connected || !channelReady;
@@ -1146,7 +1154,7 @@
   }
 
   function refreshRuntimeStatus() {
-    pruneOldData(performance.now() / 1000);
+    if (!state.paused) pruneOldData(performance.now() / 1000);
     updateStatus();
     if (state.samples.length > 0 && !state.paused) requestPlotUpdate();
   }

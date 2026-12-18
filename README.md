@@ -15,6 +15,7 @@ projects/
     index.html                     # Impedance Analysis
     style.css
     app.js
+    baseline.js                   # magnitude grouping and display transforms
     correlation.js                # analysis controls, comparison plots, CSV
     correlation-worker.js         # Pearson calculations in a Web Worker
   channel-response/
@@ -88,6 +89,16 @@ Time-series plot은 수신된 sample들을 선으로 이어서 표시하고, cha
 
 상단에는 Connect와 Disconnect가 있고 상태 표시줄 아래에는 Pause/Resume, Clear, Logging, Stopwatch가 있습니다. 단일 출력 모드에서는 해당 신호의 두 그래프가 각각 가용 너비 전체를 사용합니다.
 
+## Baseline
+
+Magnitude를 수신하는 상태에서 안정 구간에 `Capture baseline`을 누릅니다. 이후 Duration(기본 3초) 동안 받은 유효 프레임의 채널별 평균을 Z₀로 고정합니다. MCU의 Magnitude 단위는 Ω으로 가정합니다. Pause 또는 연결 종료는 캡처를 취소합니다. 다시 연결하거나 Clear, 출력 형식 변경, Baseline Reset을 실행하면 기준값이 초기화됩니다.
+
+- Similar baselines는 가까운 그룹부터 병합하며 그룹 내 최고·최저 기준값 차이가 Max spread(기본 8 Ω)를 넘지 않게 합니다. 허용 폭을 변경하면 재측정 없이 그룹을 다시 만듭니다. 버튼에 표시된 수치는 반올림한 범위와 채널 수입니다.
+- Fixed intervals는 0을 기준으로 일정 간격으로 묶습니다(하한 포함, 상한 제외). Custom range와 Reference channel은 양 끝을 포함하며 Apply로 선택합니다.
+- Custom range에서 `+ Add group`을 누르면 현재 브라우저에 Ω 범위만 저장됩니다. 그룹 버튼으로 전환하고 Combine groups로 여러 범위를 함께 선택합니다. ×는 저장된 범위만 삭제합니다. 새 기준값을 캡처하면 각 그룹의 채널 목록을 다시 계산하고, 해당 채널이 없는 그룹은 비활성화합니다.
+- 그룹 버튼으로 Magnitude 시계열 채널을 선택합니다. Combine groups로 여러 그룹을 함께 선택하거나 제거하고 범례로 개별 채널을 조정합니다.
+- Magnitude display에서 Absolute, ΔZ(현재 크기 − Z₀), 상대 변화율(100 × ΔZ / Z₀)을 고릅니다. 변화율은 Min Z₀(기본 0.1 Ω) 미만인 채널을 제외합니다. Channel Response, Formula, CSV, Pearson에는 원본 값이 사용됩니다.
+
 ## Live correlation
 
 Time-Series 옆의 `Live correlation`을 켜면 별도 Web Worker에서 동시 수신된 유효 프레임으로 Pearson 상관계수를 계산합니다. localhost 또는 HTTPS에서 사용하세요. 측정 시작부터 누적하려면 연결 전 켜 두세요.
@@ -95,7 +106,7 @@ Time-Series 옆의 `Live correlation`을 켜면 별도 Web Worker에서 동시 �
 - `Recent`는 최근 Window 구간(기본 10초), `Cumulative`는 분석 시작 이후 전체를 사용합니다. 갱신 주기는 기본 1초입니다. 최근 구간을 늘리면 이미 버린 데이터는 복원되지 않고 새 프레임으로 채워집니다.
 - 분석을 끄면 연산이 중단되고 분석 기록이 사라집니다. 연결 시작, Clear, 채널 수·입력 형식·출력 모드 변경도 분석을 초기화합니다. 패널의 Reset은 분석만 초기화합니다. Pause 동안 프레임을 건너뜁니다. 재개하면 최근 구간은 경과 시간을 반영합니다.
 - Source로 Magnitude 또는 Phase를 선택합니다. Phase는 수신 숫자로 계산하므로 위상 경계에서 생기는 급변에 주의하세요.
-- 전체 조합, 선택 채널끼리(예: `1,3,5-8`), 기준 채널 대 나머지 중 선택합니다. Time-Series에서 숨긴 채널도 분석에 포함됩니다.
+- 전체 조합, 선택 채널끼리(예: `1,3,5-8`), 기준 채널 대 나머지 중 선택합니다. 기본값은 숨긴 채널도 포함합니다. Analyze visible channels only를 켜면 선택한 Source의 Time-Series에 표시되는 채널로 결과를 제한합니다. 전체 누적 통계는 유지됩니다.
 - 기본 순위는 양의 r이 0.90 이상인 상위 10쌍입니다. Negative는 음수만, Both는 부호를 유지하며 절댓값 순으로 표시합니다. 최소 3개 샘플부터 계산하며 값이 일정한 채널은 제외합니다.
 - 결과를 클릭하면 두 채널의 최근 Time-Series 표시 구간을 비교합니다. Normalize는 그 구간에서 채널별 평균을 빼고 표준편차로 나눕니다. Export pairs CSV는 현재 순위에 표시된 결과를 저장합니다.
 - 높은 양의 상관은 중복 후보를 찾는 단서입니다. 클래스별 분류 성능이나 채널 제거 효과를 직접 측정하지 않습니다.
@@ -181,6 +192,7 @@ CSV 저장은 브라우저에서만 수행됩니다. 서버로 업로드되지 �
    - `projects/bioimpedance/index.html`
    - `projects/bioimpedance/style.css`
    - `projects/bioimpedance/app.js`
+   - `projects/bioimpedance/baseline.js`
    - `projects/bioimpedance/correlation.js`
    - `projects/bioimpedance/correlation-worker.js`
 3. GitHub repository에서 `Settings`로 이동합니다.
