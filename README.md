@@ -15,6 +15,8 @@ projects/
     index.html                     # Impedance Analysis
     style.css
     app.js
+    correlation.js                # analysis controls, comparison plots, CSV
+    correlation-worker.js         # Pearson calculations in a Web Worker
   channel-response/
     index.html                     # redirects to the unified Impedance Analysis page
     app.js                         # legacy file, not linked by the current hub
@@ -83,6 +85,20 @@ formula plot
 ```
 
 Time-series plot은 수신된 sample들을 선으로 이어서 표시하고, channel response plot은 최신 valid frame을 channel 축 기준으로 표시합니다.
+
+상단에는 Connect와 Disconnect가 있고 상태 표시줄 아래에는 Pause/Resume, Clear, Logging, Stopwatch가 있습니다. 단일 출력 모드에서는 해당 신호의 두 그래프가 각각 가용 너비 전체를 사용합니다.
+
+## Live correlation
+
+Time-Series 옆의 `Live correlation`을 켜면 별도 Web Worker에서 동시 수신된 유효 프레임으로 Pearson 상관계수를 계산합니다. localhost 또는 HTTPS에서 사용하세요. 측정 시작부터 누적하려면 연결 전 켜 두세요.
+
+- `Recent`는 최근 Window 구간(기본 10초), `Cumulative`는 분석 시작 이후 전체를 사용합니다. 갱신 주기는 기본 1초입니다. 최근 구간을 늘리면 이미 버린 데이터는 복원되지 않고 새 프레임으로 채워집니다.
+- 분석을 끄면 연산이 중단되고 분석 기록이 사라집니다. 연결 시작, Clear, 채널 수·입력 형식·출력 모드 변경도 분석을 초기화합니다. 패널의 Reset은 분석만 초기화합니다. Pause 동안 프레임을 건너뜁니다. 재개하면 최근 구간은 경과 시간을 반영합니다.
+- Source로 Magnitude 또는 Phase를 선택합니다. Phase는 수신 숫자로 계산하므로 위상 경계에서 생기는 급변에 주의하세요.
+- 전체 조합, 선택 채널끼리(예: `1,3,5-8`), 기준 채널 대 나머지 중 선택합니다. Time-Series에서 숨긴 채널도 분석에 포함됩니다.
+- 기본 순위는 양의 r이 0.90 이상인 상위 10쌍입니다. Negative는 음수만, Both는 부호를 유지하며 절댓값 순으로 표시합니다. 최소 3개 샘플부터 계산하며 값이 일정한 채널은 제외합니다.
+- 결과를 클릭하면 두 채널의 최근 Time-Series 표시 구간을 비교합니다. Normalize는 그 구간에서 채널별 평균을 빼고 표준편차로 나눕니다. Export pairs CSV는 현재 순위에 표시된 결과를 저장합니다.
+- 높은 양의 상관은 중복 후보를 찾는 단서입니다. 클래스별 분류 성능이나 채널 제거 효과를 직접 측정하지 않습니다.
 
 ## Formula Plot
 
@@ -165,6 +181,8 @@ CSV 저장은 브라우저에서만 수행됩니다. 서버로 업로드되지 �
    - `projects/bioimpedance/index.html`
    - `projects/bioimpedance/style.css`
    - `projects/bioimpedance/app.js`
+   - `projects/bioimpedance/correlation.js`
+   - `projects/bioimpedance/correlation-worker.js`
 3. GitHub repository에서 `Settings`로 이동합니다.
 4. 왼쪽 메뉴의 `Pages`를 엽니다.
 5. `Build and deployment`에서 `Deploy from a branch`를 선택합니다.

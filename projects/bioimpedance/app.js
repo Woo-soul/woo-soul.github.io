@@ -106,11 +106,13 @@
     lastPlotUpdateMs: 0,
   };
 
+  const correlation = createCorrelation(state, resizePlots, downloadCsvBlob);
   init();
 
   function init() {
     bindEvents();
     applySettingsFromControls();
+    correlation.reset();
     initPlots();
     renderFormulaList();
     updateControls();
@@ -202,6 +204,7 @@
       await state.port.open({ baudRate: state.baudRate });
 
       state.connected = true;
+      correlation.reset();
       state.keepReading = true;
       state.paused = false;
       updateControls();
@@ -303,6 +306,7 @@
     };
 
     state.samples.push(sample);
+    correlation.add(sample);
     state.latest = sample;
     state.frameCount += 1;
     state.receiveTimes.push(nowPerfSec);
@@ -540,6 +544,7 @@
   }
 
   function clearRuntimeData() {
+    correlation.reset();
     state.samples = [];
     state.receiveTimes = [];
     state.latest = null;
@@ -576,6 +581,8 @@
     state.outputMode = ["both", "mag", "phase"].includes(dom.outputMode.value) ? dom.outputMode.value : "both";
     state.windowSeconds = readNumber(dom.windowSeconds.value, 10, 1, 600);
 
+    for (const plot of [dom.magnitudePlot, dom.profileMagnitudePlot]) plot.closest("article").hidden = !hasMagnitude();
+    for (const plot of [dom.phasePlot, dom.profilePhasePlot]) plot.closest("article").hidden = !hasPhase();
     dom.channelCount.value = state.channelCount === null ? "" : String(state.channelCount);
     dom.inputFormat.disabled = state.connected || state.outputMode !== "both";
     dom.windowSeconds.value = state.windowSeconds;
@@ -872,6 +879,7 @@
   }
 
   function resizePlots() {
+    correlation.resize();
     if (state.magnitudePlot) state.magnitudePlot.setSize(getPlotSize(dom.magnitudePlot));
     if (state.phasePlot) state.phasePlot.setSize(getPlotSize(dom.phasePlot));
     if (state.profileMagnitudePlot) state.profileMagnitudePlot.setSize(getPlotSize(dom.profileMagnitudePlot));
@@ -882,8 +890,8 @@
   function getPlotSize(container, fallbackHeight = 330) {
     const rect = container.getBoundingClientRect();
     return {
-      width: Math.max(320, Math.floor(rect.width - 20)),
-      height: Math.max(260, Math.min(390, Math.floor(rect.height || fallbackHeight))),
+      width: Math.max(160, Math.floor(rect.width - 20)),
+      height: fallbackHeight,
     };
   }
 

@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot/dist/uPlot.min.css">
   <link rel="stylesheet" href="./style.css">
   <script defer src="https://cdn.jsdelivr.net/npm/uplot/dist/uPlot.iife.min.js"></script>
+  <script defer src="./correlation.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -37,13 +38,6 @@
       <div class="button-row">
         <button id="connectBtn">Connect</button>
         <button id="disconnectBtn" class="secondary" disabled>Disconnect</button>
-        <button id="pauseBtn" class="secondary" disabled>Pause</button>
-        <button id="clearBtn" class="secondary">Clear</button>
-        <button id="startLoggingBtn" class="secondary">Start logging</button>
-        <button id="stopLoggingBtn" class="secondary" disabled>Stop logging</button>
-        <button id="startStopwatchBtn" class="secondary">Start stopwatch</button>
-        <button id="stopStopwatchBtn" class="secondary" disabled>Stop stopwatch</button>
-        <button id="resetStopwatchBtn" class="secondary" disabled>Reset stopwatch</button>
       </div>
 
       <div class="settings-grid">
@@ -140,11 +134,24 @@
           <dt>Logging</dt>
           <dd id="loggingStatus">Stopped</dd>
         </div>
-        <div>
-          <dt>Stopwatch</dt>
-          <dd id="elapsedTime" class="timer-value">00:00.0</dd>
-        </div>
       </dl>
+
+      <div class="measurement-row">
+        <div class="button-row">
+          <button id="pauseBtn" class="secondary" disabled>Pause</button>
+          <button id="clearBtn" class="secondary">Clear</button>
+        </div>
+        <div class="button-row">
+          <button id="startLoggingBtn" class="secondary">Start logging</button>
+          <button id="stopLoggingBtn" class="secondary" disabled>Stop logging</button>
+        </div>
+        <div class="button-row clock-group" role="group" aria-label="Stopwatch">
+          <strong>Stopwatch <span id="elapsedTime" class="timer-value">00:00.0</span></strong>
+          <button id="startStopwatchBtn" aria-label="Start stopwatch" class="secondary">Start</button>
+          <button id="stopStopwatchBtn" aria-label="Stop stopwatch" class="secondary" disabled>Stop</button>
+          <button id="resetStopwatchBtn" aria-label="Reset stopwatch" class="secondary" disabled>Reset</button>
+        </div>
+      </div>
 
       <details class="serial-debug">
         <summary>Serial debug</summary>
@@ -165,91 +172,135 @@
       </details>
     </section>
 
-    <div class="section-heading">
+    <div class="analysis-heading">
       <h2>Time-Series</h2>
+      <label class="channel-toggle"><input type="checkbox" id="corrEnabled" aria-controls="corrPanel"> Live correlation</label>
     </div>
+    <div id="workspace">
+      <div class="charts">
+        <section class="plots-grid">
+          <article class="panel plot-card">
+            <div class="plot-header">
+              <h2>Magnitude</h2>
+              <label class="channel-toggle">
+                <input id="magnitudeAllChannels" type="checkbox" checked>
+                All channels
+              </label>
+            </div>
+            <div id="magnitudePlot" class="plot-box"></div>
+          </article>
 
-    <section class="plots-grid">
-      <article class="panel plot-card">
-        <div class="plot-header">
-          <h2>Magnitude</h2>
-          <label class="channel-toggle">
-            <input id="magnitudeAllChannels" type="checkbox" checked>
-            All channels
-          </label>
+          <article class="panel plot-card">
+            <div class="plot-header">
+              <h2>Phase</h2>
+              <label class="channel-toggle">
+                <input id="phaseAllChannels" type="checkbox" checked>
+                All channels
+              </label>
+            </div>
+            <div id="phasePlot" class="plot-box"></div>
+          </article>
+        </section>
+
+        <div class="section-heading">
+          <h2>Channel Response</h2>
         </div>
-        <div id="magnitudePlot" class="plot-box"></div>
-      </article>
 
-      <article class="panel plot-card">
-        <div class="plot-header">
-          <h2>Phase</h2>
-          <label class="channel-toggle">
-            <input id="phaseAllChannels" type="checkbox" checked>
-            All channels
-          </label>
+        <section class="plots-grid">
+          <article class="panel plot-card">
+            <div class="plot-header">
+              <h2>Magnitude by Channel</h2>
+              <span>latest valid frame</span>
+            </div>
+            <div id="profileMagnitudePlot" class="plot-box"></div>
+          </article>
+
+          <article class="panel plot-card">
+            <div class="plot-header">
+              <h2>Phase by Channel</h2>
+              <span>latest valid frame</span>
+            </div>
+            <div id="profilePhasePlot" class="plot-box"></div>
+          </article>
+        </section>
+
+        <section class="panel formula-panel">
+          <div class="formula-header">
+            <div>
+              <h2>Formula Plot</h2>
+              <p>Build derived traces from channels, for example <code>ch1 - ch2</code> or <code>(ch1 + ch2) / 2</code>.</p>
+            </div>
+          </div>
+
+          <div class="formula-controls">
+            <label>
+              Source
+              <select id="formulaSource">
+                <option value="mag" selected>Magnitude</option>
+                <option value="phase">Phase</option>
+              </select>
+            </label>
+
+            <label class="formula-expression-field">
+              Formula
+              <input id="formulaExpression" type="text" value="ch1 - ch2" placeholder="ch1 - ch2">
+            </label>
+
+            <label>
+              Label
+              <input id="formulaLabel" type="text" placeholder="optional">
+            </label>
+
+            <button id="addFormulaBtn">Add trace</button>
+            <button id="clearFormulaBtn" class="secondary">Clear formulas</button>
+          </div>
+
+          <p id="formulaError" class="formula-error" aria-live="polite"></p>
+          <div id="formulaList" class="formula-list"></div>
+          <div id="formulaPlot" class="plot-box formula-plot"></div>
+        </section>
+      </div>
+      <aside id="corrPanel" class="panel" hidden>
+        <div class="analysis-heading">
+          <h2>Pearson correlation</h2>
+          <button class="secondary" id="corrReset">Reset</button>
         </div>
-        <div id="phasePlot" class="plot-box"></div>
-      </article>
-    </section>
-
-    <div class="section-heading">
-      <h2>Channel Response</h2>
+        <div class="corr-settings">
+          <label>Source
+            <select id="corrSource"><option value="mag">Magnitude</option><option value="phase">Phase</option></select>
+          </label>
+          <label>Period
+            <select id="corrPeriod"><option value="recent">Recent</option><option value="total">Cumulative</option></select>
+          </label>
+          <label>Window (s)<input id="corrWindow" type="number" min="1" max="600" value="10"></label>
+          <label>Update (s)<input id="corrInterval" type="number" min="1" max="60" value="1"></label>
+          <label class="wide">Compare
+            <select id="corrMode"><option value="all">Top N · All channels</option><option value="selected">Selected channels</option><option value="ref">Reference channel</option></select>
+          </label>
+          <label class="wide" hidden>Channels (e.g. 1, 3, 5-8)<input id="corrChannels" value="1, 2"></label>
+          <label class="wide" hidden>Reference channel<input id="corrRef" type="number" min="1" value="1"></label>
+          <label class="wide">Rank by
+            <select id="corrSign"><option value="positive">Positive · highest r</option><option value="negative">Negative · lowest r</option><option value="absolute">Both · highest |r|</option></select>
+          </label>
+          <label>Top pairs<input id="corrLimit" type="number" min="1" max="14028" value="10"></label>
+          <label>Min |r|<input id="corrMin" type="number" min="0" max="1" step="0.01" value="0.90"></label>
+        </div>
+        <p id="corrStatus" role="status"></p>
+        <div id="pairView" hidden>
+          <div class="analysis-heading">
+            <strong id="pairTitle"></strong>
+            <button class="secondary" id="pairClose" aria-label="Close comparison">×</button>
+          </div>
+          <label class="channel-toggle"><input type="checkbox" id="pairNorm" checked> Normalize (z-score)</label>
+          <div id="pairPlot"></div>
+          <small>Traces use the Time-Series display window.</small>
+        </div>
+        <div class="pair-head"><span>Rank</span><span>Channel pair</span><span>r</span></div>
+        <div id="corrRows"></div>
+        <button class="secondary" id="corrExport" disabled>Export pairs CSV</button>
+        <small>Select a pair to compare traces. Cumulative starts when enabled or reset. Constant channels have no defined r.</small>
+      </aside>
     </div>
-
-    <section class="plots-grid">
-      <article class="panel plot-card">
-        <div class="plot-header">
-          <h2>Magnitude by Channel</h2>
-          <span>latest valid frame</span>
-        </div>
-        <div id="profileMagnitudePlot" class="plot-box"></div>
-      </article>
-
-      <article class="panel plot-card">
-        <div class="plot-header">
-          <h2>Phase by Channel</h2>
-          <span>latest valid frame</span>
-        </div>
-        <div id="profilePhasePlot" class="plot-box"></div>
-      </article>
-    </section>
-
-    <section class="panel formula-panel">
-      <div class="formula-header">
-        <div>
-          <h2>Formula Plot</h2>
-          <p>Build derived traces from channels, for example <code>ch1 - ch2</code> or <code>(ch1 + ch2) / 2</code>.</p>
-        </div>
-      </div>
-
-      <div class="formula-controls">
-        <label>
-          Source
-          <select id="formulaSource">
-            <option value="mag" selected>Magnitude</option>
-            <option value="phase">Phase</option>
-          </select>
-        </label>
-
-        <label class="formula-expression-field">
-          Formula
-          <input id="formulaExpression" type="text" value="ch1 - ch2" placeholder="ch1 - ch2">
-        </label>
-
-        <label>
-          Label
-          <input id="formulaLabel" type="text" placeholder="optional">
-        </label>
-
-        <button id="addFormulaBtn">Add trace</button>
-        <button id="clearFormulaBtn" class="secondary">Clear formulas</button>
-      </div>
-
-      <p id="formulaError" class="formula-error" aria-live="polite"></p>
-      <div id="formulaList" class="formula-list"></div>
-      <div id="formulaPlot" class="plot-box formula-plot"></div>
-    </section>
   </main>
 </body>
 </html>
