@@ -586,6 +586,7 @@ code {
 }
 .pair-head { color: var(--muted); background: var(--soft); font-weight: 750; }
 #corrRows { max-height: 370px; overflow: auto; margin-bottom: 10px; }
+#corrExport { margin-top: 8px; }
 .pair-row { color: var(--ink); background: white; border-bottom: 1px solid var(--soft); border-radius: 0; }
 .pair-row:hover, .pair-row[aria-pressed="true"] { background: #eefbf6; }
 .positive span:last-child { color: var(--accent); }

@@ -20,7 +20,7 @@ function standardize(values) {
   return values.map(x => sd ? (x-mean)/sd : null);
 }
 
-function createCorrelation(state, resizePlots, download) {
+function createCorrelation(state, resizePlots, download, sanitizeFilename) {
   const $ = id => document.getElementById(id);
   const enabled = $("corrEnabled");
   const panel = $("corrPanel");
@@ -193,8 +193,9 @@ function createCorrelation(state, resizePlots, download) {
       lines.push([snapshot.timestamp,source.value,period.value,period.value === "recent" ? seconds : "",
         snapshot.count,a,b,r].join(","));
     }
-    download(new Blob([lines.join("\n")+"\n"], { type: "text/csv;charset=utf-8" }),
-      "correlation-"+snapshot.timestamp+".csv");
+    const name = sanitizeFilename($("corrFilename").value.replace(/(?:\.csv)+\s*$/i, ""));
+    const filename = (name || "correlation-" + snapshot.timestamp) + ".csv";
+    download(new Blob([lines.join("\n")+"\n"], { type: "text/csv;charset=utf-8" }), filename);
   });
   function visibilityChanged(kind) {
     if (!worker || !$("corrVisible").checked || source.value !== kind) return;

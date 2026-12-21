@@ -106,7 +106,7 @@
     lastPlotUpdateMs: 0,
   };
 
-  const correlation = createCorrelation(state, resizePlots, downloadCsvBlob);
+  const correlation = createCorrelation(state, resizePlots, downloadCsvBlob, sanitizeFilename);
   const baseline = createBaseline(state, requestPlotUpdate, correlation.visibilityChanged);
   init();
 

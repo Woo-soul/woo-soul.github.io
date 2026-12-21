@@ -109,6 +109,7 @@ Time-Series 옆의 `Live correlation`을 켜면 별도 Web Worker에서 동시 �
 - 전체 조합, 선택 채널끼리(예: `1,3,5-8`), 기준 채널 대 나머지 중 선택합니다. 기본값은 숨긴 채널도 포함합니다. Analyze visible channels only를 켜면 선택한 Source의 Time-Series에 표시되는 채널로 결과를 제한합니다. 전체 누적 통계는 유지됩니다.
 - 기본 순위는 양의 r이 0.90 이상인 상위 10쌍입니다. Negative는 음수만, Both는 부호를 유지하며 절댓값 순으로 표시합니다. 최소 3개 샘플부터 계산하며 값이 일정한 채널은 제외합니다.
 - 결과를 클릭하면 두 채널의 최근 Time-Series 표시 구간을 비교합니다. Normalize는 그 구간에서 채널별 평균을 빼고 표준편차로 나눕니다. Export pairs CSV는 현재 순위에 표시된 결과를 저장합니다.
+- `Pairs CSV filename`에서 상관계수 결과의 파일명을 지정합니다. 확장자 .csv는 자동으로 붙고, 비워두면 기존처럼 correlation-타임스탬프.csv로 저장됩니다. 측정 데이터의 CSV filename과는 별개입니다.
 - 높은 양의 상관은 중복 후보를 찾는 단서입니다. 클래스별 분류 성능이나 채널 제거 효과를 직접 측정하지 않습니다.
 
 ## Formula Plot
