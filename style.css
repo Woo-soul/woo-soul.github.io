@@ -59,7 +59,7 @@ h1 {
 
 .project-grid {
   display: grid;
-  grid-template-columns: minmax(260px, 340px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -193,7 +193,7 @@ code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
-@media (max-width: 920px) {
+@media (max-width: 740px) {
   .project-grid {
     grid-template-columns: minmax(0, 1fr);
   }

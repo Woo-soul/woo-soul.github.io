@@ -1,4 +1,32 @@
-# Impedance Analysis
+# Bioimpedance Studio
+
+## Real-time Gesture Recognition
+
+`projects/gesture-recognition/index.html`에서 Chrome 또는 Edge로 PC 기반 Hold 테스트를 실행합니다. 기존 측정 페이지가 같은 포트를 사용 중이면 먼저 연결을 해제합니다.
+
+- Free Mode에서 Start Free를 누르고 Neutral을 유지하면 마지막 10프레임으로 기준선을 계산합니다. 이후 매 프레임 예측하며 Calibrate Neutral로 다시 보정할 수 있습니다. 정답을 지정하지 않아 채점하지 않습니다. 정지 상태에서도 9개 중 하나가 출력됩니다. 최근 50개 예측을 표시하고 CSV에는 전체 기록을 저장합니다.
+- Test Mode에서는 Target gestures에서 안내할 동작을 선택합니다. Hold time은 동작 유지 시간입니다. 선택한 동작만 라운드에 포함하며 예측 후보는 9개 그대로입니다.
+- 파일에 지원 모델이 하나면 자동 선택합니다. 두 모델이 들어 있으면 선택 메뉴가 표시됩니다.
+
+1. 기본값은 921600 baud입니다. Live UART에서 Auto는 한 줄에 숫자 51개면 Magnitude, 102개면 Magnitude와 Phase가 교대로 들어온다고 가정합니다. Magnitude 51개 다음에 Phase 51개가 오는 경우 102 Grouped를 선택하세요. 모델 없이도 수신 바이트, 유효 프레임, 오류, 원문과 최신 51채널 값을 볼 수 있습니다. 막대 높이는 프레임별 최솟값과 최댓값에 맞춰 표시됩니다.
+2. Connect UART로 포트를 선택하고 Load Model로 로컬 `.tci.json`을 엽니다. 유효한 데이터가 들어오면 Start Test가 활성화됩니다.
+3. Neutral 안내에 맞춰 자세를 유지합니다. 마지막 10개 프레임의 채널별 평균이 기준선입니다. 10개가 모이기 전에는 Neutral이 연장됩니다.
+4. 왼쪽 Target에 맞춰 동작합니다. 오른쪽에는 매 프레임 예측이 표시됩니다. Neutral은 지시된 상태이며 모델이 검출하지 않습니다. Hold 중 움직이지 않아도 9개 중 하나가 출력됩니다.
+5. 각 Hold의 첫 2개 프레임은 표시만 합니다. 이후 모든 프레임을 채점합니다. Voting을 켜면 최근 예측에서 가장 많은 표를 받은 라벨을 사용하고 동률이면 가장 최근 라벨을 사용합니다. History는 구간별 최빈 예측, 정확도와 행렬은 프레임 기준입니다. Export CSV에는 전환 구간과 중단된 구간도 포함합니다.
+
+### 로컬 모델 생성
+
+저장소 루트에서 Python, NumPy, scikit-learn, threadpoolctl, Node.js로 실행합니다.
+
+```powershell
+python projects/gesture-recognition/train.py "C:\data\session\Round-wise" --verify
+```
+
+Individual 810개로 학습하고 H_all에서 추출한 810개로 검증합니다. `--verify`는 JavaScript와 Python 예측을 비교합니다. 생성 파일은 Git에서 제외한 `private-models/`에 저장됩니다. 이 폴더를 웹 배포 대상에서 제외하세요.
+
+교체 모델은 `tci-hold-1` JSON 형식을 사용합니다. 모델 출력 순서대로 labels, 51차원 mean과 scale, ANN 또는 SVM이 필요합니다. ANN은 단일 ReLU 은닉층의 scikit-learn coefs_ 및 intercept_를 w, b로 저장합니다. RBF SVM은 sv, dual, bias, gamma, counts를 사용합니다. 전처리나 구조가 달라지면 추론 코드도 변경해야 합니다.
+
+## Impedance Analysis
 
 Chrome 또는 Edge에서 Web Serial API로 USB Serial / UART 데이터를 직접 읽고, bioimpedance magnitude/phase 값을 time-series와 channel response로 동시에 plot하는 정적 웹앱입니다.
 

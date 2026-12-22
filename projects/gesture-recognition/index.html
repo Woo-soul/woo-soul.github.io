@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real-time Gesture Recognition · Bioimpedance Studio</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="inference.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<main>
+<a class="back-link" href="../../index.html">
+  <span class="back-icon" aria-hidden="true">←</span>
+  <span>Back to hub</span>
+</a>
+<p class="eyebrow">Web Serial / UART</p>
+<header><h1>Real-time Gesture Recognition</h1><strong id="status">Offline · 0 FPS</strong></header>
+<nav><b>PC-based</b><button disabled>MCU-based</button><button disabled>Comparison</button>
+<div class="modes"><button id="freeMode" aria-pressed="false">Free Mode</button><button id="testMode" aria-pressed="true">Test Mode</button></div></nav>
+<section>
+<div class="row">
+<button id="connect">Connect UART</button>
+<button id="load">Load Model</button><input hidden id="file" type="file" accept=".json">
+<span id="filename">Select a local .tci.json file</span>
+<select aria-label="Model" id="model" hidden disabled></select>
+<button id="calibrate" hidden>Calibrate Neutral</button>
+<button class="primary" id="start" disabled>Start Test</button><button id="stop" disabled>Stop</button><button id="reset">Reset</button>
+</div>
+<details class="settings">
+<summary><span class="toggle" id="settingsTitle">Test settings</span><span id="summary"></span></summary>
+<div class="row">
+<label class="testOnly">Order<select id="sequence"><option>Sequential</option><option>Random</option></select></label>
+<label class="testOnly">Rounds<input id="rounds" type="number" min="1" max="100" value="1"></label>
+<label>Neutral time (s)<input id="neutral" type="number" min="0.5" max="60" value="3" step=".1"></label>
+<label class="testOnly">Hold time (s)<input id="hold" type="number" min=".5" max="60" value="7" step=".1"></label>
+<label>Voting<select id="vote"><option value="1">Off</option><option>3</option><option>5</option><option>7</option></select></label>
+<label>Baud rate<select id="baud"><option>4800</option><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option><option>230400</option><option>460800</option><option selected>921600</option><option>1000000</option></select></label>
+</div>
+<fieldset class="testOnly"><legend>Target gestures</legend><div id="choices" class="row"></div></fieldset>
+<p class="freeOnly">Start in neutral. After calibration, every frame is classified as one of 9 gestures, even at rest. Recalibrate in neutral if the baseline shifts.</p>
+<p class="testOnly">Each round covers the selected targets. All 9 predictions remain possible. The last 10 neutral frames set the baseline. Neutral extends until 10 frames arrive. Predictions update every frame during each gesture. Scoring starts on frame 3.</p>
+</details>
+</section>
+<section class="monitor">
+<div class="row"><h2>Live UART · Magnitude</h2>
+<label>UART format<select id="format"><option value="auto">Auto · 51 or 102 interleaved</option><option value="mag">51 Magnitudes</option><option value="pair">102 Interleaved</option><option value="group">102 Grouped</option></select></label>
+<strong id="signal">Offline</strong></div>
+<p id="rxStats">0 bytes · 0 valid frames · 0 rejected</p>
+<div id="magnitudes" aria-label="Latest 51 magnitude values"></div>
+<div class="axis"><span>Ch 1</span><span id="limits">Waiting for UART · No model required</span><span>Ch 51</span></div>
+<details><summary>Raw UART · latest line and channel values</summary>
+<pre id="linePreview">—</pre><div id="values"></div></details>
+</section>
+<div class="row info"><strong id="notice" role="status">Connect UART to view magnitudes. Load a model for recognition.</strong><span id="progress"></span></div>
+<progress class="testOnly" id="bar" max="9" value="0"></progress>
+<div class="pair">
+<section class="testOnly"><h2>Target</h2><div id="target" class="big">—</div><div id="left"></div><strong id="clock">Ready</strong></section>
+<section><h2>Prediction</h2><div id="prediction" class="big">—</div><div id="right"></div><strong id="result">Waiting for input</strong></section>
+</div>
+<section class="diagnostics"><details><summary><strong id="scoreTitle">Class scores</strong> <span id="raw"></span></summary><div id="scores"></div></details></section>
+<section class="diagnostics"><details><summary><strong>Magnitude change</strong> <span id="range">51 channels · relative to neutral</span></summary><div id="chart"></div><div class="axis"><span>Ch 1</span><span>Ch 26</span><span>Ch 51</span></div></details></section>
+<section><div class="row"><h2>Recognition history</h2><strong class="testOnly" id="accuracy"></strong><button id="save" disabled>Export CSV</button></div>
+<div class="scroll freeOnly"><table><thead><tr><th>Time</th><th>Raw</th><th>Prediction</th></tr></thead><tbody id="liveHistory"></tbody></table></div>
+<div class="scroll testOnly"><table><thead><tr><th>Round</th><th>Target</th><th>Prediction</th><th>Correct frames</th><th>Accuracy</th></tr></thead><tbody id="history"></tbody></table></div>
+<details class="testOnly"><summary>Confusion matrix · scored frames</summary><div class="scroll"><table id="matrix"></table></div></details></section>
+</main>
+</body></html>
