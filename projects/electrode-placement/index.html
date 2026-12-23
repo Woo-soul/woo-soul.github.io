@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electrode Placement Analysis · Bioimpedance Studio</title>
+<link rel="stylesheet" href="../bioimpedance/style.css">
+<link rel="stylesheet" href="placement.css">
+</head>
+<body>
+<main class="app-shell">
+<a class="back-link" href="../../index.html"><span class="back-icon">←</span> Bioimpedance Studio</a>
+<header class="app-header">
+<div><p class="eyebrow">Bioimpedance Studio</p><h1>Electrode Placement Analysis</h1>
+<p class="subtitle">Compare electrode positions across sessions.</p></div>
+<div class="row"><button id="backup">Save project</button><button id="folder">Import folder</button><button class="main" id="photos">Add photos / Open project</button></div>
+<input type="file" hidden multiple accept="image/jpeg,image/png,.placement" id="files">
+<input type="file" hidden multiple webkitdirectory id="directory">
+</header>
+<nav class="row" id="tabs"><button>Image Registration</button><button>Placement Comparison</button><button>Reproducibility</button></nav>
+<div class="row spread"><p id="status" role="status">Drop photos or a .placement project anywhere.</p><small id="autosave" role="status">Opening local workspace…</small></div>
+<div class="workspace">
+<aside class="box">
+<div class="row spread"><h2>Sessions</h2><button id="clear">Clear</button></div>
+<button id="undo" hidden>Undo remove</button>
+<label>View<select id="view"><option>Front</option></select></label>
+<label>Reference<select id="reference"></select></label>
+<div id="list"></div>
+<p class="note">Select a name to inspect it. Check sessions to include them in comparisons.</p>
+</aside>
+<div id="empty" class="box">
+<svg viewBox="0 0 300 125" width="260" aria-hidden="true">
+<path d="M20 56Q150 95 280 56M150 15V114" fill="none" stroke="#95bdb4" stroke-dasharray="5 4"/>
+<g id="pattern"></g></svg>
+<h2>Drop all photos here</h2>
+<p>Select multiple images, a folder or a saved .placement project.</p>
+<p class="note">Photos and points are saved in this browser. Clear removes the local copy.</p>
+</div>
+<div id="work" hidden>
+<section class="box" id="registration">
+<div class="row spread"><h2 id="editing"></h2><div class="row"><button id="reset">Reset points</button><button id="remove">Remove</button><button class="main" id="confirmPoints">Confirm points</button></div></div>
+<p class="note" id="progress" role="status"></p>
+<div class="row tools"><label>Point <select id="point"></select></label><button id="unset">Unset</button>
+<label>Zoom <input type="range" min=".05" max="8" step=".001" value="1" id="zoom"><output id="ratio" for="zoom">100%</output></label>
+<button id="homeZoom">Reset zoom</button></div>
+<canvas id="editor" width="1600" height="760"></canvas>
+<p class="note" id="guide"></p>
+<p class="note">Click a disc to select it or drag it directly to adjust the center. Click empty space to place a missing point. Scroll to zoom. Drag the background to pan. Check the outer discs 20 and 21.</p>
+</section>
+<section class="box" id="comparison" hidden>
+<div class="row spread"><h2>Placement Comparison</h2>
+<div class="row"><button id="raw">Original</button><button id="aligned">Aligned</button><button id="export">Export CSV</button></div></div>
+<div class="row tools"><label>Photo <select id="target"></select></label><label>Photo opacity <input id="alpha" type="range" value="45"></label>
+<select id="focus" hidden aria-label="Electrode"></select>
+<button id="resetCompare">Reset view</button><output id="compareZoom">100%</output></div>
+<div id="legend" class="row"></div>
+<p id="warning" class="warn"></p>
+<div class="pair">
+<div><h2>Photo overlay</h2><canvas id="overlay" width="1000" height="650"></canvas></div>
+<div><h2 id="mapTitle">Position map</h2><canvas id="plot" width="1000" height="650"></canvas></div>
+</div>
+<p class="note">Scroll to zoom · Drag to pan · Click a point to focus both views</p>
+</section>
+<section class="box" id="stats" hidden><div class="row spread"><h2>Reproducibility · aligned positions</h2><button id="save">Export CSV</button></div>
+<p class="note">Sample SD includes the reference. RMS and maximum displacement compare each included photo with the reference. Sessions with missing or rejected alignment are excluded.</p>
+<div id="summary"></div></section>
+<details class="box" id="quality"><summary>Capture quality</summary><div id="checks"></div>
+<p class="note">Scale and roll are relative to the reference. Residual is the landmark fit RMS divided by reference span. Review flags are provisional (scale &gt; 3%, roll &gt; 2°, residual &gt; 2% or disc mismatch &gt; 5%). Pitch and yaw cannot be reliably recovered here. Aligned results are withheld for landmark residuals above 8% or corrected disc differences above 15%. These limits are provisional.</p></details>
+<details class="box" id="results"><summary>Original and aligned coordinates · px</summary><div id="data"></div>
+<p class="note">Original uses native pixel coordinates. Aligned uses translation, uniform scale and rotation from body landmarks only. These are 2D differences, not physical skin distances. Pair spacing is measured from electrode 2.</p></details>
+</div></div>
+</main>
+<script src="analysis.js"></script><script src="workspace.js"></script><script src="app.js"></script>
+</body></html>
