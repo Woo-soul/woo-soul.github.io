@@ -61,7 +61,11 @@
 </div>
 <section class="diagnostics"><details><summary><strong id="scoreTitle">Class scores</strong> <span id="raw"></span></summary><div id="scores"></div></details></section>
 <section class="diagnostics"><details><summary><strong>Magnitude change</strong> <span id="range">51 channels · relative to neutral</span></summary><div id="chart"></div><div class="axis"><span>Ch 1</span><span>Ch 26</span><span>Ch 51</span></div></details></section>
-<section><div class="row"><h2>Recognition history</h2><strong class="testOnly" id="accuracy"></strong><button id="save" disabled>Export CSV</button></div>
+<section><div class="row"><h2>Recognition history</h2><strong class="testOnly" id="accuracy"></strong>
+<label class="export-name">CSV filename
+<input id="exportName" type="text" maxlength="80" placeholder="Auto · gesture-timestamp" spellcheck="false">
+</label>
+<button id="save" disabled>Export CSV</button></div>
 <div class="scroll freeOnly"><table><thead><tr><th>Time</th><th>Raw</th><th>Prediction</th></tr></thead><tbody id="liveHistory"></tbody></table></div>
 <div class="scroll testOnly"><table><thead><tr><th>Round</th><th>Target</th><th>Prediction</th><th>Correct frames</th><th>Accuracy</th></tr></thead><tbody id="history"></tbody></table></div>
 <details class="testOnly"><summary>Confusion matrix · scored frames</summary><div class="scroll"><table id="matrix"></table></div></details></section>

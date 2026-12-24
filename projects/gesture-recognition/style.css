@@ -104,6 +104,8 @@ td,th{padding:8px;border-bottom:1px solid var(--line)}
 th{color:var(--muted)}
 .scroll{overflow:auto;max-height:320px}
 .bad{color:#b74634}
+.export-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
+.export-name input{width:16rem;max-width:100%;font-weight:500}
 .monitor .row label{display:flex;align-items:center;flex-wrap:wrap}
 .monitor select{width:auto;max-width:100%}
 #rxStats{margin:6px 0;color:var(--muted);font-size:.9rem}

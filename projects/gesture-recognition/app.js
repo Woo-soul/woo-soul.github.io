@@ -315,11 +315,18 @@ function sample(a,now){
   ui.result.textContent=!scored?'Transition':correct?'✓ Correct':'Mismatch';
   ui.result.classList.toggle('bad',scored&&!correct);
 }
+function historyFilename(value){
+  let name=value.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g,'_')
+    .replace(/[. ]+$/,'').replace(/(?:\.csv\s*)+$/i,'').replace(/[. ]+$/,'');
+  if(!name)name='gesture-'+Date.now();
+  if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name))name='_'+name;
+  return name+'.csv';
+}
 ui.save.onclick=()=>{
   const csv=['timestamp_ms,model,round,trial,phase,elapsed_ms,target,raw,final,scored,correct,inference_ms',...rows.map(r=>r.join(','))].join('\r\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download='gesture-'+Date.now()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  a.download=historyFilename(ui.exportName.value);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&running)finish('Session stopped because the tab was hidden.',true);
